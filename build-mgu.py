@@ -12,20 +12,24 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
-DIGEST = '8d78869990c778f0dbc0f971b304fe865d3bb530355fb38f397162fd96497cf4'
+SOURCES = {
+    '0.2.2': ('local-music-source.zip', '8d78869990c778f0dbc0f971b304fe865d3bb530355fb38f397162fd96497cf4'),
+    '0.2.3': ('local-music-source-0.2.3.zip', 'dfa81422185217df40856bd915afe5cf2fbb516fc425a93936d575e59b5e148a'),
+}
 
 def main():
     if len(sys.argv) != 3:
         raise SystemExit('Expected id and version')
     ident, version = sys.argv[1:]
-    if not re.fullmatch(r'local_music[0-9]*', ident) or version != '0.2.2':
+    if not re.fullmatch(r'local_music[0-9]*', ident) or version not in SOURCES:
         raise SystemExit('Unexpected application or version')
     sdk = ROOT / 'oap-sdk'
     sdk_files = ('index.js', 'package.json')
     if not all((sdk / n).is_file() for n in sdk_files):
         raise SystemExit('BMW OAP SDK not supplied by MGU Store')
-    source = ROOT / 'local-music-source.zip'
-    if source.stat().st_size > 8 * 2**20 or hashlib.sha256(source.read_bytes()).hexdigest() != DIGEST:
+    filename, digest = SOURCES[version]
+    source = ROOT / filename
+    if source.stat().st_size > 8 * 2**20 or hashlib.sha256(source.read_bytes()).hexdigest() != digest:
         raise SystemExit('Source archive integrity check failed')
     with tempfile.TemporaryDirectory(prefix='music-build-', dir=str(ROOT)) as scratch:
         project = Path(scratch)

@@ -18,7 +18,8 @@
         "sdk": "oap-sdk",
         "output": "dist/{id}@{version}.tgz",
         "shared": [
-          "local-music-source.zip"
+          "local-music-source.zip",
+          "local-music-source-0.2.3.zip"
         ]
       }
     }
