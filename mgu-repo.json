@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "local_music",
+      "kind": "app",
+      "path": "music",
+      "mguHmi": [
+        "ID7"
+      ],
+      "uninstallable": true,
+      "build": {
+        "python": "build-mgu.py",
+        "args": [
+          "{id}",
+          "{version}"
+        ],
+        "sdk": "oap-sdk",
+        "output": "dist/{id}@{version}.tgz",
+        "shared": [
+          "local-music-source.zip"
+        ]
+      }
+    }
+  ]
+}

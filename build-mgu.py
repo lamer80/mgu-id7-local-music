@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+# Builds tested, pinned sources with the OAP SDK that MGU Store provides locally.
+import hashlib
+import json
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parent
+DIGEST = 'db92226d0c288d3b7285fbe2cb8949a885706ed6a79635be82d75ab01cc0df18'
+
+def main():
+    if len(sys.argv) != 3:
+        raise SystemExit('Expected id and version')
+    ident, version = sys.argv[1:]
+    if not re.fullmatch(r'local_music[0-9]*', ident) or version != '0.2.1':
+        raise SystemExit('Unexpected application or version')
+    sdk = ROOT / 'oap-sdk'
+    sdk_files = ('index.js', 'package.json')
+    if not all((sdk / n).is_file() for n in sdk_files):
+        raise SystemExit('BMW OAP SDK not supplied by MGU Store')
+    source = ROOT / 'local-music-source.zip'
+    if source.stat().st_size > 8 * 2**20 or hashlib.sha256(source.read_bytes()).hexdigest() != DIGEST:
+        raise SystemExit('Source archive integrity check failed')
+    with tempfile.TemporaryDirectory(prefix='music-build-', dir=str(ROOT)) as scratch:
+        project = Path(scratch)
+        with ZipFile(source) as archive:
+            members = archive.infolist()
+            if len(members) > 256 or sum(i.file_size for i in members) > 12 * 2**20:
+                raise SystemExit('Source archive exceeds build bounds')
+            paths = set()
+            for item in members:
+                p = Path(item.filename)
+                if (p.is_absolute() or '..' in p.parts or '\\' in item.filename or p in paths
+                        or stat.S_ISLNK(item.external_attr >> 16)):
+                    raise SystemExit('Unexpected path in source archive')
+                paths.add(p)
+            archive.extractall(project)
+        if ident != 'local_music':
+            original = project / 'apps' / 'local_music'
+            renamed = original.rename(project / 'apps' / ident)
+            manifest = renamed / 'app.json'
+            spec = json.loads(manifest.read_text(encoding='utf-8'))
+            spec['id'] = ident
+            manifest.write_text(json.dumps(spec, ensure_ascii=False), encoding='utf-8')
+        local_sdk = project / 'oap-sdk'
+        local_sdk.mkdir()
+        for name in sdk_files:
+            shutil.copyfile(sdk / name, local_sdk / name)
+        subprocess.run([sys.executable, 'kit/tools/build.py', ident], cwd=str(project), check=True)
+        output = ROOT / 'dist'
+        output.mkdir(exist_ok=True)
+        name = f'{ident}@{version}.tgz'
+        shutil.move(str(project / 'dist' / name), str(output / name))
+
+if __name__ == '__main__':
+    main()
