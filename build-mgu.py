@@ -12,13 +12,13 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
-DIGEST = 'db92226d0c288d3b7285fbe2cb8949a885706ed6a79635be82d75ab01cc0df18'
+DIGEST = '8d78869990c778f0dbc0f971b304fe865d3bb530355fb38f397162fd96497cf4'
 
 def main():
     if len(sys.argv) != 3:
         raise SystemExit('Expected id and version')
     ident, version = sys.argv[1:]
-    if not re.fullmatch(r'local_music[0-9]*', ident) or version != '0.2.1':
+    if not re.fullmatch(r'local_music[0-9]*', ident) or version != '0.2.2':
         raise SystemExit('Unexpected application or version')
     sdk = ROOT / 'oap-sdk'
     sdk_files = ('index.js', 'package.json')
