@@ -1,0 +1,9 @@
+# Исходники и изменения
+
+- App Kit vendored from `leschi/mgu-media-client` commit `fd28bedc6d26e39296520bfa1f389f9dfc64cdf8` (`kit/runtime`, `kit/tools`, `kit/platform`). Original upstream: `cauliflowermossgrape/idrive7-apps`, MIT, see LICENSE-app-kit. Only test/build/ordinary app runtime code is used by this project.
+- Browser emulator frontend: `cauliflowermossgrape/idrive7-apps` commit `24afb6465027f4b4cb342251ae7ae306c8643086`, `kit/emu/web`, same MIT license. The preview launcher was adapted to use --preview-only (no BMW SDK). The required local listening socket was unavailable in the test environment.
+- OAP media route implementation independently written for this app against the interfaces demonstrated by `leschi/mgu-media-client` at the above pinned commit; that repository is MIT, see LICENSE-media-client. No video, network/Jellyfin, telemetry tool, or SDK from that repository is packaged.
+- Cyrillic and Latin label atlas generated locally from DejaVu Sans; see `kit/runtime/fonts/LICENSE-DejaVu.txt`. Existing Noto atlas license remains in that folder.
+- All test audio is synthetic: generated MP3/FLAC/M4A/WAV headers and zero-filled payloads, not copyrighted recordings.
+- Local changes for 0.3.0: `apps/local_music/main.js`, `library.js`, `player.js` and `audio.js` were reworked (see `AUDIT_REPORT.md` and the release notes in `README.md`). `kit/runtime/mgu.js` now awaits shutdown handlers registered with `ctx.onShutdown()` (at most 2.5 s), so the app can save state, pause playback and release the audio route before the process exits. `tests/` contains synthetic, dependency-free regression tests.
+- The interface, cover art and icons are original canvas drawings. No Apple, CarPlay, iOS or other third-party graphical assets are included. "CarPlay" is used only as a style reference in the changelog/report.
