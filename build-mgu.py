@@ -13,6 +13,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 SOURCES = {
+    '0.4.0': ('local-music-source-0.4.0.zip', '90826bb09d97e28101bf902160d499ca5c4fac487142f23578332bff4bbaf554'),
     '0.3.1': ('local-music-source-0.3.1.zip', '50e76c7cd5ee6a7d443bd2de061d2e7123f54d44b6dba974179adc649204a855'),
     '0.3.0': ('local-music-source-0.3.0.zip', 'a8471bf7747dc54d8bf7d82c2d4ce9ccc8e435695fb56c21d60285f35453bf34'),
     '0.2.4': ('local-music-source-0.2.4.zip', 'dbba6e30d3880cbe05694310805fcb2c80b0c83c4218d55b22557c238a8f1f64'),

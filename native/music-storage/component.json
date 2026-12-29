@@ -1,0 +1,8 @@
+{
+  "id":"nextgen-music-storage","kind":"tool","version":"0.1.0","title":"NextGen Music Storage",
+  "description":"Local internal music storage, 20 GiB maximum, 10 GiB free-space reserve",
+  "mguHmi":["ID7"],"files":[{"path":"server.js","mode":"0644"}],
+  "units":[{"name":"nextgen-music-storage.service","from":"nextgen-music-storage.service"}],
+  "enable":[{"unit":"nextgen-music-storage.service","target":"multi-user.target"}],
+  "recmgr":["nextgen-music-storage"],"restart":["nextgen-music-storage.service"]
+}

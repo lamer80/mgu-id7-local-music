@@ -1,1 +1,6 @@
-{"id":"local_music","version":"0.3.1","title":"Музыка офлайн","description":"Коллекция для BMW iDrive 7 с импортом MP3, M4A, FLAC и PCM WAV с USB."}
+{
+  "id": "local_music",
+  "version": "0.4.0",
+  "title": "Музыка офлайн",
+  "description": "Бета: внутренняя коллекция до 20 ГиБ с резервом 10 ГиБ для BMW."
+}

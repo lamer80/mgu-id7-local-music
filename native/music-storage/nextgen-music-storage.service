@@ -1,0 +1,30 @@
+[Unit]
+Description=NextGen local music storage
+After=oapcontroller.service
+RequiresMountsFor=/var/opt
+
+[Service]
+Type=simple
+# Only the initial directory setup has full administrative rights.
+ExecStartPre=+/bin/sh -c 'test ! -L /var/opt/nextgen-local-music && mkdir -p /var/opt/nextgen-local-music && test -d /var/opt/nextgen-local-music && chmod 0755 /var/opt/nextgen-local-music'
+ExecStart=/usr/bin/node /var/opt/nextgen-music-storage/current/server.js
+User=root
+Group=12202
+UMask=0027
+CapabilityBoundingSet=
+AmbientCapabilities=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/opt/nextgen-local-music
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+RuntimeDirectory=nextgen-music-storage
+RuntimeDirectoryMode=0750
+MemoryLimit=96M
+CPUQuota=30%
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
