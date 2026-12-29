@@ -17,8 +17,8 @@ jobs:
           python3 - <<'PY'
           import hashlib, pathlib, re
           text = pathlib.Path('build-mgu.py').read_text(encoding='utf-8')
-          m = re.search(r"'0\.3\.1':\s*\('([^']+)',\s*'([0-9a-f]{64})'\)", text)
-          assert m, '0.3.1 entry is missing in build-mgu.py'
+          m = re.search(r"'0\.4\.0':\s*\('([^']+)',\s*'([0-9a-f]{64})'\)", text)
+          assert m, '0.4.0 entry is missing in build-mgu.py'
           data = pathlib.Path(m.group(1)).read_bytes()
           assert hashlib.sha256(data).hexdigest() == m.group(2), 'source archive hash mismatch'
           print('source archive hash OK:', m.group(1), len(data), 'bytes')
@@ -28,14 +28,25 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, zipfile
-          with zipfile.ZipFile('local-music-source-0.3.1.zip') as archive:
+          with zipfile.ZipFile('local-music-source-0.4.0.zip') as archive:
               archive.extractall('.ci-src')
           PY
           python3 -m py_compile .ci-src/kit/tools/build.py
       - name: Run the dependency-free tests
         working-directory: .ci-src
         run: node tests/run.js
-
+      - name: Verify tool catalog and packaged service
+        run: |
+          python3 - <<'PYCODE'
+          import json, pathlib
+          j=json.load(open("mgu-repo.json"))
+          assert j["components"][0]["requires"]["nextgen-music-storage"] == "0.1.0"
+          p=pathlib.Path("native/music-storage")
+          c=json.load(open(p/"component.json"))
+          assert c["id"] == "nextgen-music-storage"
+          for n in ["component.json", "server.js", "nextgen-music-storage.service"]:
+              assert (p/n).read_bytes() == (pathlib.Path(".ci-src/native/music-storage")/n).read_bytes()
+          PYCODE
       - name: Verify generated package reservation
         working-directory: .ci-src
         run: |
@@ -43,6 +54,6 @@ jobs:
           python3 - <<'PYCODE'
           import json
           p = json.load(open('dist/local_music/source/package.json'))
-          assert p['version'] == '0.3.1'
+          assert p['version'] == '0.4.0'
           assert p['oapAppSettings']['maxDiskUsage'] == 2147483648
           PYCODE
